@@ -94,7 +94,7 @@ onMounted(() => {
       </form>
       <p v-if="loading">Lade Notizen...</p>
       <p v-if="error">{{ error }}</p>
-      <PageList v-if="!loading && !error" :pages="notes" />
+      <PageList v-if="!loading && !error" :pages="notes" @deleted="fetchNotes" />
     </section>
   </main>
 </template>
