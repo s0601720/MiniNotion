@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
-import HelloWorld from './components/HelloWorld.vue'
 import PageList from './components/PageList.vue'
 import WeekTodos from './components/WeekTodos.vue'
 import DeadlineList from './components/DeadlineList.vue'
@@ -48,24 +46,14 @@ const createNote = async () => {
   try {
     const response = await fetch(API_URL, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        title: newTitle.value,
-        content: newContent.value,
-      }),
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: newTitle.value, content: newContent.value }),
     })
-
     if (!response.ok) {
       throw new Error('Fehler beim Speichern der Notiz')
     }
-
-    // Eingabefelder leeren
     newTitle.value = ''
     newContent.value = ''
-
-    // Liste neu laden, damit die neue Notiz sofort angezeigt wird
     await fetchNotes()
   } catch (err: any) {
     error.value = 'Fehler beim Erstellen: ' + err.message
@@ -78,147 +66,67 @@ onMounted(() => {
 </script>
 
 <template>
-  <header>
-    <img alt="Vue logo" class="logo" src="@/assets/logo.svg" width="125" height="125" />
-
-    <div class="wrapper">
-      <HelloWorld msg="MiniNotion - M4 Datenbank & POST" />
-      <WeekTodos />
-      <DeadlineList />
-      <!-- Sektion für das Erstellungsformular (POST) -->
-      <div class="backend-form">
-        <h4>Neue Notiz hinzufügen:</h4>
-        <form @submit.prevent="createNote">
-          <input
-            v-model="newTitle"
-            placeholder="Titel eingeben..."
-            class="input-field"
-          />
-          <textarea
-            v-model="newContent"
-            placeholder="Inhalt eingeben..."
-            class="input-field"
-          ></textarea>
-          <button type="submit" class="submit-btn">Speichern</button>
-        </form>
-      </div>
-
-      <!-- Sektion für die Backend-Daten (GET) -->
-      <div class="backend-notes">
-        <h3>Notizen aus der Datenbank:</h3>
-        <p v-if="loading">Lade Notizen...</p>
-        <p v-if="error" style="color: red;">{{ error }}</p>
-       <PageList v-if="!loading && !error" :pages="notes" />
-      </div>
-
-      <nav>
-        <RouterLink to="/">Home</RouterLink>
-        <RouterLink to="/about">About</RouterLink>
-      </nav>
-    </div>
+  <header class="hero">
+    <svg viewBox="0 0 120 120" width="110" height="110" role="img" aria-label="Häschen-Maskottchen">
+      <g fill="#e9dcff" stroke="#8a62b8" stroke-width="3">
+        <ellipse cx="42" cy="30" rx="11" ry="27" transform="rotate(-14 42 30)" />
+        <ellipse cx="78" cy="30" rx="11" ry="27" transform="rotate(14 78 30)" />
+        <circle cx="60" cy="76" r="36" />
+      </g>
+      <path d="M40 72q6-7 12 0M68 72q6-7 12 0M52 86q8 8 16 0" fill="none" stroke="#5b3a7a" stroke-width="3" stroke-linecap="round" />
+      <path d="M82 48l-15-8v16zM82 48l15-8v16z" fill="#e86aa6" />
+      <circle cx="82" cy="48" r="4" fill="#c2498a" />
+    </svg>
+    <h1>MiniNotion</h1>
+    <p>Plane deine Woche, behalte Abgaben im Blick und sammle Notizen ♡</p>
   </header>
 
-  <RouterView />
+  <main>
+    <WeekTodos />
+    <DeadlineList />
+
+    <section class="notes">
+      <h2>📝 Notizen</h2>
+      <form @submit.prevent="createNote">
+        <input v-model="newTitle" placeholder="Titel" />
+        <textarea v-model="newContent" placeholder="Deine Notiz"></textarea>
+        <button type="submit">Speichern</button>
+      </form>
+      <p v-if="loading">Lade Notizen...</p>
+      <p v-if="error">{{ error }}</p>
+      <PageList v-if="!loading && !error" :pages="notes" />
+    </section>
+  </main>
 </template>
 
 <style scoped>
-header {
-  line-height: 1.5;
-  max-height: 100vh;
-}
-
-.logo {
-  display: block;
-  margin: 0 auto 2rem;
-}
-
-nav {
-  width: 100%;
-  font-size: 12px;
-  text-align: center;
-  margin-top: 2rem;
-}
-
-nav a.router-link-exact-active {
-  color: var(--color-text);
-}
-
-nav a.router-link-exact-active:hover {
-  background-color: transparent;
-}
-
-nav a {
-  display: inline-block;
-  padding: 0 1rem;
-  border-left: 1px solid var(--color-border);
-}
-
-nav a:first-of-type {
-  border: 0;
-}
-
-.backend-form, .backend-notes {
+.hero { text-align: center; }
+h1 { color: #c2498a; font-size: 2.6rem; }
+.notes {
   margin-top: 1.5rem;
-  padding: 1rem;
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 8px;
-  border: 1px solid var(--color-border);
-  width: 100%;
+  padding: 1.25rem;
+  border-radius: 24px;
+  border: 3px solid #f5c36b;
+  background: #fff8e8;
+  color: #6b4a1f;
 }
-
-.input-field {
-  display: block;
+h2 { color: #b0761a; }
+form { display: grid; gap: 0.5rem; justify-items: start; }
+input, textarea {
   width: 100%;
-  margin-bottom: 0.5rem;
-  padding: 0.5rem;
-  border-radius: 4px;
-  border: 1px solid var(--color-border);
-  background: transparent;
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border-radius: 16px;
+  border: 2px solid #f5c36b;
+  background: white;
   color: inherit;
 }
-
-.submit-btn {
+button {
   padding: 0.5rem 1rem;
-  background: #42b883;
-  color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 999px;
+  background: #d9962f;
+  color: white;
   cursor: pointer;
-  font-weight: bold;
-}
-
-.submit-btn:hover {
-  background: #35495e;
-}
-
-.backend-notes ul {
-  padding-left: 1.2rem;
-  margin-top: 0.5rem;
-}
-
-@media (min-width: 1024px) {
-  header {
-    display: flex;
-    place-items: center;
-    padding-right: calc(var(--section-gap) / 2);
-  }
-
-  .logo {
-    margin: 0 2rem 0 0;
-  }
-
-  header .wrapper {
-    display: flex;
-    place-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  nav {
-    text-align: left;
-    margin-left: -1rem;
-    font-size: 1rem;
-    padding: 1rem 0;
-    margin-top: 1rem;
-  }
 }
 </style>
