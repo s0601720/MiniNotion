@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/HelloWorld.vue'
+import PageList from './components/PageList.vue'
 
 // Interface für eine Notiz (entspricht der Backend-Entity)
 interface Page {
@@ -104,11 +105,7 @@ onMounted(() => {
         <h3>Notizen aus der Datenbank:</h3>
         <p v-if="loading">Lade Notizen...</p>
         <p v-if="error" style="color: red;">{{ error }}</p>
-        <ul v-if="!loading && !error">
-          <li v-for="(note) in notes" :key="note.id">
-            <strong>{{ note.title }}</strong>: {{ note.content }}
-          </li>
-        </ul>
+       <PageList v-if="!loading && !error" :pages="notes" />
       </div>
 
       <nav>
