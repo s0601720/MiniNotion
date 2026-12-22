@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue'
 import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/HelloWorld.vue'
 import PageList from './components/PageList.vue'
+import WeekTodos from './components/WeekTodos.vue'
 
 // Interface für eine Notiz (entspricht der Backend-Entity)
 interface Page {
