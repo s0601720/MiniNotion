@@ -84,6 +84,7 @@ onMounted(() => {
     <div class="wrapper">
       <HelloWorld msg="MiniNotion - M4 Datenbank & POST" />
       <WeekTodos />
+      <DeadlineList />
       <!-- Sektion für das Erstellungsformular (POST) -->
       <div class="backend-form">
         <h4>Neue Notiz hinzufügen:</h4>
