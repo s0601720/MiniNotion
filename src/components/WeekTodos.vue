@@ -15,6 +15,7 @@ const todos = ref<Todo[]>([])
 const title = ref('')
 const weekday = ref('Montag')
 const error = ref('')
+const hearts = ref(false)
 
 // Anfrage ans Backend schicken und danach die Liste neu laden
 async function send(url: string, method: string, body?: Todo) {
@@ -48,7 +49,16 @@ async function add() {
   if (!error.value) title.value = ''
 }
 
-const toggle = (todo: Todo) => send(`${API}/${todo.id}`, 'PUT', { ...todo, done: !todo.done })
+async function toggle(todo: Todo) {
+  const nowDone = !todo.done
+  await send(`${API}/${todo.id}`, 'PUT', { ...todo, done: nowDone })
+  // Herzchen-Regen, wenn etwas abgehakt wurde
+  if (nowDone && !error.value) {
+    hearts.value = true
+    setTimeout(() => (hearts.value = false), 2200)
+  }
+}
+
 const remove = (todo: Todo) => send(`${API}/${todo.id}`, 'DELETE')
 
 onMounted(load)
@@ -67,6 +77,11 @@ onMounted(load)
     </form>
 
     <p v-if="error">{{ error }}</p>
+    <p v-if="todos.length && todos.every((t) => t.done)">🎉 Alles geschafft, super!</p>
+
+    <div v-if="hearts" class="rain" aria-hidden="true">
+      <span v-for="n in 20" :key="n" :style="{ left: `${n * 5 - 3}%`, animationDelay: `${(n % 5) * 0.12}s` }">💖</span>
+    </div>
 
     <div v-for="day in days" :key="day">
       <template v-if="todos.some((t) => t.weekday === day)">
@@ -117,4 +132,7 @@ ul { list-style: none; padding: 0; }
 li { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
 input[type='checkbox'] { accent-color: #e86aa6; margin-right: 0.5rem; }
 .done { text-decoration: line-through; opacity: 0.6; }
+.rain { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 10; }
+.rain span { position: absolute; top: -2rem; font-size: 1.6rem; animation: fall 1.6s ease-in forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(30deg); } }
 </style>
