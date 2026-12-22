@@ -4,6 +4,7 @@ import { RouterLink, RouterView } from 'vue-router'
 import HelloWorld from './components/HelloWorld.vue'
 import PageList from './components/PageList.vue'
 import WeekTodos from './components/WeekTodos.vue'
+import DeadlineList from './components/DeadlineList.vue'
 
 // Interface für eine Notiz (entspricht der Backend-Entity)
 interface Page {
